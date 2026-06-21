@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7.1 Gaisma mākslā — interaktīvs materiāls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F1F4F0;
+    --surface:#FFFFFF;
+    --surface-2:#EAEFE8;
+    --green-deep:#33503F;
+    --green:#5B7A63;
+    --green-soft:#9FBBA4;
+    --green-pale:#DCE7DC;
+    --ink:#28302A;
+    --ink-soft:#69756C;
+    --line:#D9E0D6;
+    --gold:#C9924B;
+    --warn:#B1644A;
+    --ok:#3F7D5C;
+    --radius:16px;
+    --radius-sm:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:960px;
+    margin:0 auto;
+    padding:28px 18px 56px;
+  }
+  header.page-head{
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .eyebrow{
+    font-size:12.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--green);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Fraunces', Georgia, 'Times New Roman', serif;
+    font-weight:600;
+    font-size:clamp(28px,5vw,40px);
+    margin:0 0 8px;
+    color:var(--green-deep);
+    letter-spacing:-0.01em;
+  }
+  .subtitle{
+    color:var(--ink-soft);
+    font-size:15.5px;
+    max-width:480px;
+    margin:0 auto;
+  }
+
+  /* Tabs */
+  .tabs{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin:26px 0 22px;
+    flex-wrap:wrap;
+  }
+  .tab-btn{
+    font-family:inherit;
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--green-deep);
+    background:var(--surface);
+    border:1px solid var(--line);
+    padding:10px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .tab-btn:hover{ background:var(--green-pale); }
+  .tab-btn[aria-selected="true"]{
+    background:var(--green-deep);
+    border-color:var(--green-deep);
+    color:#fff;
+  }
+  .tab-btn:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; animation:fadeIn .25s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+  }
+
+  /* ===== SIMULATOR TAB ===== */
+  .sim-layout{
+    display:grid;
+    grid-template-columns:minmax(0,440px) 1fr;
+    gap:22px;
+    align-items:start;
+  }
+  @media (max-width:760px){
+    .sim-layout{ grid-template-columns:1fr; }
+  }
+
+  .stage-card{ padding:18px; }
+  .hint{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    text-align:center;
+    margin:0 0 14px;
+  }
+  .stage-outer{
+    width:100%;
+    max-width:440px;
+    margin:0 auto;
+    position:relative;
+    touch-action:none;
+  }
+  .stage-scale{
+    width:440px;
+    height:480px;
+    position:relative;
+    transform-origin:top left;
+  }
+  canvas#sphereCanvas{
+    position:absolute;
+    top:0; left:0;
+    width:440px;
+    height:480px;
+    display:block;
+    cursor:grab;
+  }
+  canvas#sphereCanvas:active{ cursor:grabbing; }
+  canvas#sphereCanvas:focus-visible{ outline:2px solid var(--green); outline-offset:-2px; }
+  .sun-handle{
+    position:absolute;
+    width:34px; height:34px;
+    margin:-17px 0 0 -17px;
+    cursor:grab;
+    touch-action:none;
+    color:#D79A3C;
+    filter:drop-shadow(0 2px 4px rgba(120,80,20,.35));
+  }
+  .sun-handle:active{ cursor:grabbing; }
+  .sun-handle:focus-visible{ outline:2px solid var(--green); outline-offset:3px; border-radius:50%; }
+  .sun-handle svg{ width:100%; height:100%; display:block; }
+
+  .depth-control{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:12px;
+  }
+  .depth-control input[type="range"]{
+    accent-color: var(--green-deep);
+    width:160px;
+  }
+
+  /* cursor-following spotlight glow over the stage, vanilla CSS/JS equivalent
+     of a Spotlight effect — no extra libraries needed */
+  .stage-card{ position:relative; overflow:hidden; }
+  .stage-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:radial-gradient(circle 300px at var(--mx,50%) var(--my,30%), rgba(232,196,104,.30), transparent 70%);
+    opacity:0;
+    transition:opacity .25s ease;
+    z-index:0;
+  }
+  .stage-card.glow-on::before{ opacity:1; }
+  .stage-card > *{ position:relative; z-index:1; }
+
+  .probe-tip{
+    position:absolute;
+    transform:translate(-50%,-110%);
+    background:var(--green-deep);
+    color:#fff;
+    padding:8px 12px;
+    border-radius:10px;
+    font-size:12.5px;
+    line-height:1.4;
+    max-width:200px;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .18s ease;
+    z-index:5;
+  }
+  .probe-tip.show{ opacity:1; }
+  .probe-tip b{ display:block; font-weight:700; margin-bottom:2px; }
+
+  .controls-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .elev-readout{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .elev-readout strong{ color:var(--green-deep); }
+
+  .switch-label{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--green-deep);
+    cursor:pointer;
+    user-select:none;
+  }
+  .switch{
+    position:relative;
+    width:40px; height:22px;
+    background:var(--green-soft);
+    border-radius:999px;
+    transition:background .15s ease;
+    flex:none;
+  }
+  .switch::after{
+    content:"";
+    position:absolute;
+    top:2px; left:2px;
+    width:18px; height:18px;
+    background:#fff;
+    border-radius:50%;
+    transition:transform .18s ease;
+  }
+  input.zone-toggle{ position:absolute; opacity:0; width:1px; height:1px; }
+  input.zone-toggle:checked + .switch{ background:var(--green-deep); }
+  input.zone-toggle:checked + .switch::after{ transform:translateX(18px); }
+  input.zone-toggle:focus-visible + .switch{ outline:2px solid var(--green); outline-offset:2px; }
+
+  .legend-card{ padding:20px; }
+  .legend-card h2{
+    font-family:'Fraunces', Georgia, 'Times New Roman', serif;
+    font-weight:500;
+    font-size:19px;
+    margin:0 0 4px;
+    color:var(--green-deep);
+  }
+  .legend-card > p{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:0 0 14px;
+  }
+  .legend-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:11px; }
+  .legend-item{ display:flex; gap:10px; align-items:flex-start; }
+  .dot{
+    width:14px; height:14px;
+    border-radius:50%;
+    margin-top:3px;
+    flex:none;
+    border:1px solid rgba(0,0,0,.08);
+  }
+  .legend-item b{ font-size:14px; color:var(--ink); }
+  .legend-item span{ font-size:13px; color:var(--ink-soft); display:block; }
+
+  .tip-box{
+    margin-top:16px;
+    background:var(--green-pale);
+    border-radius:var(--radius-sm);
+    padding:12px 14px;
+    font-size:13px;
+    color:var(--green-deep);
+  }
+
+  /* ===== QUIZ TAB ===== */
+  .quiz-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .quiz-head h2{
+    font-family:'Fraunces', Georgia, 'Times New Roman', serif;
+    font-weight:500;
+    font-size:21px;
+    margin:0;
+    color:var(--green-deep);
+  }
+  .score-pill{
+    font-size:13.5px;
+    font-weight:700;
+    color:#fff;
+    background:var(--green);
+    padding:6px 14px;
+    border-radius:999px;
+  }
+  .quiz-instructions{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:6px 0 18px;
+  }
+
+  .variant-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:4px 0 14px;
+    flex-wrap:wrap;
+  }
+  .variant-label{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-right:2px;
+  }
+  .variant-btn{
+    font-family:inherit;
+    font-size:13px;
+    font-weight:700;
+    width:30px; height:30px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+    background:#fff;
+    color:var(--green-deep);
+    cursor:pointer;
+    transition:background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .variant-btn:hover{ border-color:var(--green-soft); }
+  .variant-btn[aria-pressed="true"]{
+    background:var(--green-deep);
+    border-color:var(--green-deep);
+    color:#fff;
+  }
+  .variant-btn:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
+
+  .chip-bank{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-bottom:22px;
+    min-height:42px;
+  }
+  .chip{
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--green-deep);
+    background:var(--green-pale);
+    border:1.5px solid transparent;
+    padding:9px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:transform .12s ease, background .12s ease, border-color .12s ease;
+  }
+  .chip:hover{ transform:translateY(-1px); }
+  .chip.selected{
+    background:var(--green-deep);
+    color:#fff;
+    border-color:var(--green-deep);
+  }
+  .chip.used{ display:none; }
+  .chip:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
+
+  .def-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  .def-card{
+    width:100%;
+    text-align:left;
+    font-family:inherit;
+    background:var(--surface-2);
+    border:1.5px solid var(--line);
+    border-radius:var(--radius-sm);
+    padding:13px 16px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .def-card .def-text{
+    flex:1;
+    font-size:13.8px;
+    color:var(--ink);
+  }
+  .def-card .def-slot{
+    flex:none;
+    min-width:84px;
+    text-align:right;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink-soft);
+  }
+  .def-card:hover{ border-color:var(--green-soft); }
+  .def-card:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
+  .def-card.correct{
+    background:#E4F0E7;
+    border-color:var(--ok);
+    cursor:default;
+  }
+  .def-card.correct .def-slot{ color:var(--ok); }
+  .def-card.wrong{ animation:shake .35s ease; border-color:var(--warn); }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-5px); }
+    75%{ transform:translateX(5px); }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .def-card.wrong{ animation:none; border-color:var(--warn); }
+    .panel.active{ animation:none; }
+  }
+
+  .quiz-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:20px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+  .reset-btn{
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--green-deep);
+    background:#fff;
+    border:1.5px solid var(--green-deep);
+    padding:9px 18px;
+    border-radius:999px;
+    cursor:pointer;
+  }
+  .reset-btn:hover{ background:var(--green-pale); }
+
+  .complete-banner{
+    display:none;
+    margin-top:18px;
+    background:var(--green-deep);
+    color:#fff;
+    border-radius:var(--radius-sm);
+    padding:14px 18px;
+    font-size:14px;
+    font-weight:600;
+    text-align:center;
+  }
+  .complete-banner.show{ display:block; animation:fadeIn .3s ease; }
+
+  footer.note{
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:30px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="page-head">
+    <div class="eyebrow">7.1 · Vizuālā māksla</div>
+    <h1>Gaisma mākslā</h1>
+    <p class="subtitle">Izpēti, kā gaisma un ēna veido formu, dziļumu un noskaņu mākslas darbā.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Materiāla sadaļas">
+    <button class="tab-btn" role="tab" id="tabbtn-sim" aria-selected="true" aria-controls="tab-sim">☀️ Gaismas simulators</button>
+    <button class="tab-btn" role="tab" id="tabbtn-quiz" aria-selected="false" aria-controls="tab-quiz">✓ Pārbaudi sevi</button>
+  </div>
+
+  <!-- ===================== SIMULATOR TAB ===================== -->
+  <section class="panel active" id="tab-sim" role="tabpanel" aria-labelledby="tabbtn-sim">
+    <div class="sim-layout">
+
+      <div class="card stage-card" id="stageCard">
+        <p class="hint">Velc bumbu tieši — jebkurā virzienā, pa kreisi/labi, tuvāk/tālāk — vai pārvieto saulīti.</p>
+
+        <div class="stage-outer" id="stageOuter">
+          <div class="stage-scale" id="stageScale">
+            <canvas id="sphereCanvas" width="880" height="960" tabindex="0" aria-label="Bumbas un saulītes aina. Klikšķini un velc bumbu, lai to pārvietotu jebkurā virzienā; ar fokusu var lietot arī bultiņtaustiņus."></canvas>
+            <div class="sun-handle" id="sunHandle" tabindex="0" role="slider" aria-label="Gaismas avota stāvoklis. Lieto bultiņas, lai mainītu virzienu un augstumu." aria-valuetext="vidējs augstums">
+              <svg viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="20" r="9" fill="currentColor"/>
+                <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <line x1="20" y1="2" x2="20" y2="7"/>
+                  <line x1="20" y1="33" x2="20" y2="38"/>
+                  <line x1="2" y1="20" x2="7" y2="20"/>
+                  <line x1="33" y1="20" x2="38" y2="20"/>
+                  <line x1="7.3" y1="7.3" x2="10.8" y2="10.8"/>
+                  <line x1="29.2" y1="29.2" x2="32.7" y2="32.7"/>
+                  <line x1="7.3" y1="32.7" x2="10.8" y2="29.2"/>
+                  <line x1="29.2" y1="10.8" x2="32.7" y2="7.3"/>
+                </g>
+              </svg>
+            </div>
+            <div class="probe-tip" id="probeTip"><b></b><span></span></div>
+          </div>
+        </div>
+
+        <div class="depth-control">
+          <span>Tālu</span>
+          <input type="range" id="depthSlider" min="0" max="100" value="82" aria-label="Bumbas attālums — tālu vai tuvu">
+          <span>Tuvu</span>
+        </div>
+
+        <div class="controls-row">
+          <label class="switch-label">
+            <input type="checkbox" class="zone-toggle" id="zoneToggle">
+            <span class="switch"></span>
+            Rādīt zonu krāsas
+          </label>
+          <div class="elev-readout">Gaismas augstums: <strong id="elevReadout">vidējs</strong></div>
+        </div>
+      </div>
+
+      <div class="card legend-card">
+        <h2>Gaismas un ēnas zonas</h2>
+        <p>Pieskaries jebkurai vietai uz bumbas, lai redzētu, kurai zonai tā pieder.</p>
+        <ul class="legend-list" id="legendList"></ul>
+        <div class="tip-box">
+          <strong>Padoms:</strong> reflekss bieži pārņem tuvumā esošo virsmu krāsu — tāpēc šeit tas ir zaļgans, jo bumba atrodas uz zaļas virsmas.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== QUIZ TAB ===================== -->
+  <section class="panel" id="tab-quiz" role="tabpanel" aria-labelledby="tabbtn-quiz">
+    <div class="card">
+      <div class="quiz-head">
+        <h2>Termini un pārbaude</h2>
+        <div class="score-pill" id="scorePill" aria-live="polite">Pareizi: 0 / 6</div>
+      </div>
+
+      <div class="variant-row" id="variantRow" role="tablist" aria-label="Uzdevuma varianti">
+        <span class="variant-label">Uzdevuma variants:</span>
+        <button class="variant-btn" data-variant="0" aria-pressed="true">1</button>
+        <button class="variant-btn" data-variant="1" aria-pressed="false">2</button>
+        <button class="variant-btn" data-variant="2" aria-pressed="false">3</button>
+      </div>
+
+      <p class="quiz-instructions">Izvēlies vienu terminu, tad pieskaries skaidrojumam, kas tam atbilst.</p>
+
+      <div class="chip-bank" id="chipBank"></div>
+
+      <ul class="def-list" id="defList"></ul>
+
+      <div class="complete-banner" id="completeBanner">Lieliski! Visi termini sakārtoti pareizi. 🌿</div>
+
+      <div class="quiz-footer">
+        <span style="font-size:12.5px;color:var(--ink-soft);">Atbildes nesaglabājas — katrs skolēns sāk no jauna.</span>
+        <button class="reset-btn" id="resetBtn">Sajaukt vēlreiz</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="note">7.1 Gaisma mākslā · interaktīvs mācību materiāls</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- TABS ---------------- */
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  var panels = { 'tab-sim': document.getElementById('tab-sim'), 'tab-quiz': document.getElementById('tab-quiz') };
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabBtns.forEach(function(b){ b.setAttribute('aria-selected','false'); });
+      btn.setAttribute('aria-selected','true');
+      Object.keys(panels).forEach(function(k){ panels[k].classList.remove('active'); });
+      panels[btn.getAttribute('aria-controls')].classList.add('active');
+      if(btn.id === 'tabbtn-sim'){ fitStage(); render(); }
+    });
+  });
+
+  /* ---------------- SHARED TERM DATA ---------------- */
+  var ZONE_TERMS = [
+    { id:1, key:'gaisma',  term:'Gaisma',          color:'#E8C468', def:'Vieta uz priekšmeta, kas atrodas vistuvāk gaismas avotam un tāpēc ir visgaišākā.' },
+    { id:2, key:'slidosa', term:'Slīdošā gaisma',  color:'#C9A06B', def:'Pāreja starp gaismu un ēnu — daļēji apgaismota josla, kur gaisma jau “slīd” prom no priekšmeta.' },
+    { id:3, key:'ena',     term:'Ēna',             color:'#3E4F63', def:'Tumšākā josla uz paša priekšmeta — tur, kur forma pavēršas prom no gaismas.' },
+    { id:4, key:'kritosa', term:'Krītošā ēna',     color:'#243A2C', def:'Tumšā forma, ko priekšmets met uz virsmas aiz vai zem sevis, jo bloķē gaismu.' },
+    { id:5, key:'reflekss',term:'Reflekss',        color:'#6FB592', def:'Maigs gaismas atspulgs ēnas pusē — gaisma, kas atlēkusi no tuvējām virsmām.' }
+  ];
+  /* ---- legend (uses the standard 5 sphere-zone terms only) ---- */
+  var legendList = document.getElementById('legendList');
+  ZONE_TERMS.forEach(function(t){
+    var li = document.createElement('li');
+    li.className = 'legend-item';
+    li.innerHTML = '<span class="dot" style="background:'+t.color+'"></span>' +
+                    '<span><b>'+t.term+'</b><span>'+t.def+'</span></span>';
+    legendList.appendChild(li);
+  });
+
+  /* ===================================================================
+     SIMULATOR
+  =================================================================== */
+  var CSS_W = 440, CSS_H = 480;
+  var canvas = document.getElementById('sphereCanvas');
+  var ctx = canvas.getContext('2d');
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = CSS_W * DPR;
+  canvas.height = CSS_H * DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+  // the ball can be dragged freely: left/right AND nearer/farther (which also
+  // changes its apparent size, like a simple depth cue). The sun can be
+  // placed anywhere in the scene. Light is always computed from the
+  // *current relative position* between the two.
+  var DEPTH_TOP = 110, DEPTH_BOTTOM = 345;   // far <-> near, in internal px
+  var R_FAR = 52, R_NEAR = 98;               // apparent radius far <-> near
+
+  function rFromCy(cy){
+    var t = clamp((cy - DEPTH_TOP) / (DEPTH_BOTTOM - DEPTH_TOP), 0, 1);
+    return R_FAR + (R_NEAR - R_FAR) * t;
+  }
+
+  var ball = { cx: CSS_W/2, cy: DEPTH_TOP + (DEPTH_BOTTOM-DEPTH_TOP)*0.82, r: 0 };
+  ball.r = rFromCy(ball.cy);
+
+  var stageOuter = document.getElementById('stageOuter');
+  var stageScale = document.getElementById('stageScale');
+  var stageCard = document.getElementById('stageCard');
+  var handle = document.getElementById('sunHandle');
+  var probeTip = document.getElementById('probeTip');
+  var zoneToggle = document.getElementById('zoneToggle');
+  var elevReadout = document.getElementById('elevReadout');
+  var depthSlider = document.getElementById('depthSlider');
+
+  function curDmin(){ return ball.r + 20; }
+  function curDmax(){ return ball.r * 2.7; }
+
+  // sun position in absolute stage coordinates (does not move when the ball moves)
+  var sunX = ball.cx + (curDmin() + (curDmax()-curDmin())*0.5) * Math.cos(-0.95);
+  var sunY = ball.cy + (curDmin() + (curDmax()-curDmin())*0.5) * Math.sin(-0.95);
+
+  var Lx=0, Ly=0, Lz=0, elevFactor=0;
+  var L2y = -0.97013, L2z = 0.24253;
+
+  function updateLight(){
+    var dx = sunX - ball.cx, dy = sunY - ball.cy;
+    var dist = Math.hypot(dx,dy);
+    var angle = Math.atan2(dy,dx);
+    var dmin = curDmin(), dmax = curDmax();
+    elevFactor = clamp(1 - (dist - dmin)/(dmax - dmin), 0, 1);
+    var horizMag = Math.sqrt(Math.max(0, 1 - elevFactor*elevFactor));
+    Lx = horizMag * Math.cos(angle);
+    Ly = -horizMag * Math.sin(angle);
+    Lz = elevFactor;
+    var label = elevFactor > 0.66 ? 'augsts (gandrīz no priekšas)' : (elevFactor > 0.32 ? 'vidējs' : 'zems (gandrīz horizontāls)');
+    elevReadout.textContent = label;
+    handle.setAttribute('aria-valuetext', label);
+  }
+
+  function placeHandle(){
+    handle.style.left = sunX + 'px';
+    handle.style.top = sunY + 'px';
+  }
+
+  // keeps the side "tālu / tuvu" slider in sync whenever the ball moves by drag
+  function syncDepthSlider(){
+    var t = clamp((ball.cy - DEPTH_TOP) / (DEPTH_BOTTOM - DEPTH_TOP), 0, 1);
+    depthSlider.value = Math.round(t * 100);
+  }
+
+  /* ---- responsive scaling ---- */
+  function fitStage(){
+    var w = stageOuter.clientWidth;
+    if(!w) return;
+    var scale = Math.min(1, w / CSS_W);
+    stageScale.style.transform = 'scale(' + scale + ')';
+    stageOuter.style.height = (CSS_H * scale) + 'px';
+  }
+  window.addEventListener('resize', fitStage);
+
+  /* ---- pixel rendering ----
+     The sphere shading is built pixel-by-pixel into an OFFSCREEN canvas
+     (at 1:1 resolution, no DPR scaling) and then composited onto the
+     visible canvas with drawImage(). This matters for two reasons:
+     1) putImageData() ignores the canvas's DPR transform, so on high-DPI
+        screens the sphere would land in the wrong place at the wrong size.
+     2) putImageData() overwrites pixels instead of blending, so the
+        transparent corners around the circle would erase the background
+        underneath instead of showing it through (the "white square" bug).
+     drawImage() fixes both, since it respects the transform and blends. */
+  var offCanvas = document.createElement('canvas');
+  var offCtx = offCanvas.getContext('2d');
+
+  function renderSphere(showZones){
+    var r = Math.round(ball.r);
+    var size = r * 2 + 2;
+    offCanvas.width = size;
+    offCanvas.height = size;
+    var imgData = offCtx.createImageData(size, size);
+    var data = imgData.data;
+    var i, j, idx;
+    for(j=0;j<size;j++){
+      var py = j - r;
+      for(i=0;i<size;i++){
+        var px = i - r;
+        idx = (j*size+i)*4;
+        var distSq = px*px + py*py;
+        if(distSq > (r+1)*(r+1)){
+          data[idx+3] = 0;
+          continue;
+        }
+        var dist = Math.sqrt(distSq);
+        var alpha = 255;
+        if(dist > r-1){ alpha = clamp(Math.round((r-dist+1)*255),0,255); }
+
+        var nx = px/r, ny = -py/r;
+        var nzSq = 1 - nx*nx - ny*ny;
+        var nz = nzSq > 0 ? Math.sqrt(nzSq) : 0;
+
+        var dot = nx*Lx + ny*Ly + nz*Lz;
+        var base = Math.max(0, dot);
+        var dot2 = ny*L2y + nz*L2z;
+        var reflect = Math.max(0, dot2) * 0.20 * (1 - Math.min(1, base*1.5));
+
+        var bright = clamp(0.05 + base*0.85 + reflect, 0, 1);
+
+        var sc0=52, sc1=58, sc2=52, lc0=238, lc1=236, lc2=226;
+        var R = sc0 + (lc0-sc0)*bright;
+        var G = sc1 + (lc1-sc1)*bright;
+        var B = sc2 + (lc2-sc2)*bright;
+
+        if(reflect > 0.02 && base < 0.25){
+          var rf = Math.min(1, reflect*3);
+          G += 16*rf; R -= 7*rf; B -= 5*rf;
+        }
+
+        if(showZones){
+          var tint, ta;
+          if(base >= 0.5){ tint=[244,217,140]; ta=0.27; }
+          else if(base >= 0.16){ tint=[201,160,107]; ta=0.33; }
+          else if(reflect > 0.045){ tint=[111,181,146]; ta=0.40; }
+          else { tint=[62,79,99]; ta=0.36; }
+          R = R*(1-ta) + tint[0]*ta;
+          G = G*(1-ta) + tint[1]*ta;
+          B = B*(1-ta) + tint[2]*ta;
+        }
+
+        data[idx]=R; data[idx+1]=G; data[idx+2]=B; data[idx+3]=alpha;
+      }
+    }
+    offCtx.putImageData(imgData, 0, 0);
+    ctx.drawImage(offCanvas, ball.cx - r, ball.cy - r);
+  }
+
+  function drawGround(){
+    // soft hazy-to-near vertical gradient gives a simple sense of depth
+    // across the whole draggable area, rather than a single fixed table edge
+    ctx.save();
+    var grad = ctx.createLinearGradient(0, DEPTH_TOP-70, 0, DEPTH_BOTTOM+90);
+    grad.addColorStop(0, '#DCE8DC');
+    grad.addColorStop(1, '#B7CFB8');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CSS_W, CSS_H);
+    ctx.restore();
+  }
+
+  function drawCastShadow(){
+    var localGroundY = ball.cy + ball.r * 1.05;
+    var shadowReach = ball.r * (0.35 + (1-elevFactor)*1.7);
+    var offset = -Lx * shadowReach;
+    var scx = ball.cx + offset;
+    var srx = ball.r * (0.85 + Math.abs(offset)/ball.r*0.55);
+    var sry = ball.r * 0.22;
+    ctx.save();
+    ctx.globalAlpha = 0.32 + (1-elevFactor)*0.28;
+    ctx.fillStyle = '#1F2F24';
+    ctx.filter = 'blur(5px)';
+    ctx.beginPath();
+    ctx.ellipse(scx, localGroundY, srx, sry, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function render(){
+    ctx.clearRect(0,0,CSS_W,CSS_H);
+    drawGround();
+    drawCastShadow();
+    renderSphere(zoneToggle.checked);
+  }
+
+  var renderScheduled = false;
+  function scheduleRender(){
+    if(renderScheduled) return;
+    renderScheduled = true;
+    requestAnimationFrame(function(){ renderScheduled = false; render(); });
+  }
+
+  /* ---- dragging: shared coordinate helper ---- */
+  var draggingSun = false;
+  var draggingBall = false;
+
+  function clientToInternal(clientX, clientY){
+    var rect = stageScale.getBoundingClientRect();
+    var scaleX = CSS_W / rect.width;
+    var scaleY = CSS_H / rect.height;
+    return { x:(clientX-rect.left)*scaleX, y:(clientY-rect.top)*scaleY };
+  }
+
+  /* ---- sun dragging ---- */
+  function setSunFromPoint(ix, iy){
+    var dx = ix - ball.cx, dy = iy - ball.cy;
+    var dmin = curDmin(), dmax = curDmax();
+    var dist = clamp(Math.hypot(dx,dy), dmin, dmax);
+    var angle = Math.atan2(dy, dx);
+    sunX = ball.cx + dist*Math.cos(angle);
+    sunY = ball.cy + dist*Math.sin(angle);
+    placeHandle();
+    updateLight();
+    scheduleRender();
+  }
+
+  handle.addEventListener('pointerdown', function(e){
+    draggingSun = true;
+    handle.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  handle.addEventListener('pointermove', function(e){
+    if(!draggingSun) return;
+    var p = clientToInternal(e.clientX, e.clientY);
+    setSunFromPoint(p.x, p.y);
+  });
+  handle.addEventListener('pointerup', function(e){
+    draggingSun = false;
+    handle.releasePointerCapture(e.pointerId);
+    render();
+  });
+  handle.addEventListener('keydown', function(e){
+    var dx = sunX - ball.cx, dy = sunY - ball.cy;
+    var dist = Math.hypot(dx,dy), angle = Math.atan2(dy,dx);
+    var dmin = curDmin(), dmax = curDmax();
+    var changed = true;
+    if(e.key === 'ArrowLeft'){ angle -= 0.12; }
+    else if(e.key === 'ArrowRight'){ angle += 0.12; }
+    else if(e.key === 'ArrowUp'){ dist = clamp(dist-10, dmin, dmax); }
+    else if(e.key === 'ArrowDown'){ dist = clamp(dist+10, dmin, dmax); }
+    else { changed = false; }
+    if(changed){
+      e.preventDefault();
+      sunX = ball.cx + dist*Math.cos(angle);
+      sunY = ball.cy + dist*Math.sin(angle);
+      placeHandle();
+      updateLight();
+      render();
+    }
+  });
+
+  /* ---- ball dragging: full 2D — left/right AND nearer/farther ---- */
+  function setBallFromPoint(ix, iy){
+    var cy = clamp(iy, DEPTH_TOP, DEPTH_BOTTOM);
+    var r = rFromCy(cy);
+    var minX = r + 14, maxX = CSS_W - r - 14;
+    ball.cy = cy;
+    ball.r = r;
+    ball.cx = clamp(ix, minX, maxX);
+    syncDepthSlider();
+    updateLight();
+    scheduleRender();
+  }
+
+  /* the depth slider gives an explicit, clearly-labelled way to move the
+     ball nearer/farther, in addition to dragging it directly */
+  depthSlider.addEventListener('input', function(){
+    var t = depthSlider.value / 100;
+    var cy = DEPTH_TOP + t * (DEPTH_BOTTOM - DEPTH_TOP);
+    setBallFromPoint(ball.cx, cy);
+    render();
+  });
+
+  /* drag the ball directly on the canvas — press anywhere on the ball and
+     move in any direction; a short tap (no real movement) instead shows
+     the zone probe tooltip. The canvas is also focusable so arrow keys work. */
+  var ballPointerDown = null;
+  canvas.addEventListener('pointerdown', function(e){
+    var p = clientToInternal(e.clientX, e.clientY);
+    var dx = p.x - ball.cx, dy = p.y - ball.cy;
+    if(dx*dx + dy*dy <= ball.r*ball.r){
+      ballPointerDown = { startX: p.x, startY: p.y };
+      canvas.setPointerCapture(e.pointerId);
+    }
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if(!ballPointerDown) return;
+    var p = clientToInternal(e.clientX, e.clientY);
+    if(!draggingBall){
+      var mdx = p.x - ballPointerDown.startX, mdy = p.y - ballPointerDown.startY;
+      if(Math.hypot(mdx,mdy) > 4){ draggingBall = true; }
+    }
+    if(draggingBall){ setBallFromPoint(p.x, p.y); }
+  });
+  canvas.addEventListener('pointerup', function(e){
+    if(ballPointerDown){
+      if(!draggingBall){ handleProbeClick(e); }
+      else { render(); }
+      draggingBall = false;
+      ballPointerDown = null;
+      try{ canvas.releasePointerCapture(e.pointerId); }catch(err){}
+      return;
+    }
+    handleProbeClick(e);
+  });
+  canvas.addEventListener('keydown', function(e){
+    var nx = ball.cx, ny = ball.cy;
+    var changed = true;
+    if(e.key === 'ArrowLeft'){ nx -= 12; }
+    else if(e.key === 'ArrowRight'){ nx += 12; }
+    else if(e.key === 'ArrowUp'){ ny -= 14; }
+    else if(e.key === 'ArrowDown'){ ny += 14; }
+    else { changed = false; }
+    if(changed){
+      e.preventDefault();
+      setBallFromPoint(nx, ny);
+      render();
+    }
+  });
+
+  zoneToggle.addEventListener('change', render);
+
+  /* ---- click-to-identify probe (only fires when not dragging the ball) ---- */
+  var probeTimer = null;
+  function handleProbeClick(e){
+    var p = clientToInternal(e.clientX, e.clientY);
+    var dx = p.x - ball.cx, dy = p.y - ball.cy;
+    if(dx*dx + dy*dy > ball.r*ball.r) return;
+    var nx = dx/ball.r, ny = -dy/ball.r;
+    var nzSq = 1 - nx*nx - ny*ny;
+    var nz = nzSq > 0 ? Math.sqrt(nzSq) : 0;
+    var dot = nx*Lx + ny*Ly + nz*Lz;
+    var base = Math.max(0, dot);
+    var dot2 = ny*L2y + nz*L2z;
+    var reflect = Math.max(0, dot2) * 0.20 * (1 - Math.min(1, base*1.5));
+    var zone;
+    if(base >= 0.5) zone = ZONE_TERMS[0];
+    else if(base >= 0.16) zone = ZONE_TERMS[1];
+    else if(reflect > 0.045) zone = ZONE_TERMS[4];
+    else zone = ZONE_TERMS[2];
+
+    var rectOuter = stageOuter.getBoundingClientRect();
+    var vx = e.clientX - rectOuter.left;
+    var vy = e.clientY - rectOuter.top;
+    probeTip.style.left = vx + 'px';
+    probeTip.style.top = vy + 'px';
+    probeTip.querySelector('b').textContent = zone.term;
+    probeTip.querySelector('span').textContent = zone.def;
+    probeTip.classList.add('show');
+    clearTimeout(probeTimer);
+    probeTimer = setTimeout(function(){ probeTip.classList.remove('show'); }, 2200);
+  }
+
+  /* ---- cursor-following spotlight glow (vanilla CSS/JS, no extra libraries) ---- */
+  stageCard.addEventListener('pointermove', function(e){
+    var rect = stageCard.getBoundingClientRect();
+    var mx = ((e.clientX - rect.left) / rect.width) * 100;
+    var my = ((e.clientY - rect.top) / rect.height) * 100;
+    stageCard.style.setProperty('--mx', mx + '%');
+    stageCard.style.setProperty('--my', my + '%');
+    stageCard.classList.add('glow-on');
+  });
+  stageCard.addEventListener('pointerleave', function(){
+    stageCard.classList.remove('glow-on');
+  });
+
+  /* ---- init ---- */
+  updateLight();
+  placeHandle();
+  syncDepthSlider();
+  fitStage();
+  render();
+
+  /* ===================================================================
+     QUIZ
+  =================================================================== */
+  var chipBank = document.getElementById('chipBank');
+  var defList = document.getElementById('defList');
+  var scorePill = document.getElementById('scorePill');
+  var completeBanner = document.getElementById('completeBanner');
+  var resetBtn = document.getElementById('resetBtn');
+  var variantBtns = document.querySelectorAll('.variant-btn');
+
+  // three independently-worded variants of the same six terms, so a
+  // teacher can give a different version to each class or group
+  var QUIZ_VARIANTS = [
+    [
+      { id:1, term:'Gaisma',                     def:'Vieta uz priekšmeta, kas atrodas vistuvāk gaismas avotam un tāpēc ir visgaišākā.' },
+      { id:2, term:'Slīdošā gaisma',              def:'Pāreja starp gaismu un ēnu — daļēji apgaismota josla, kur gaisma jau “slīd” prom no priekšmeta.' },
+      { id:3, term:'Ēna',                         def:'Tumšākā josla uz paša priekšmeta — tur, kur forma pavēršas prom no gaismas.' },
+      { id:4, term:'Krītošā ēna',                 def:'Tumšā forma, ko priekšmets met uz virsmas aiz vai zem sevis, jo bloķē gaismu.' },
+      { id:5, term:'Reflekss',                    def:'Maigs gaismas atspulgs ēnas pusē — gaisma, kas atlēkusi no tuvējām virsmām.' },
+      { id:6, term:'Gaismas un ēnas kontrasts',   def:'Atšķirība starp gaišo un tumšo, kas piešķir priekšmetam apjomu un piesaista skatītāja skatienu.' }
+    ],
+    [
+      { id:1, term:'Gaisma',                     def:'Spožākā priekšmeta daļa, kas pagriezta tieši pret gaismas avotu.' },
+      { id:2, term:'Slīdošā gaisma',              def:'Pusēnas josla starp spilgto gaismu un tumšo ēnu, kur apgaismojums pamazām vājinās.' },
+      { id:3, term:'Ēna',                         def:'Vistumšākā vieta uz paša priekšmeta virsmas, jo tur gaisma vairs nesasniedz.' },
+      { id:4, term:'Krītošā ēna',                 def:'Tumšs laukums uz galda vai grīdas, ko rada priekšmets, aizsedzot gaismu.' },
+      { id:5, term:'Reflekss',                    def:'Vāja, atstarota gaismiņa ēnas zonā, kas nāk no apkārtējām virsmām, nevis no paša gaismas avota.' },
+      { id:6, term:'Gaismas un ēnas kontrasts',   def:'Spilgtuma atšķirība, kas liek priekšmetam izskatīties trīsdimensionālam un piesaista skatienu.' }
+    ],
+    [
+      { id:1, term:'Gaisma',                     def:'Kā sauc visgaišāko vietu uz priekšmeta, kas atrodas vistuvāk gaismas avotam?' },
+      { id:2, term:'Slīdošā gaisma',              def:'Kā sauc joslu, kurā gaisma pamazām pāriet ēnā?' },
+      { id:3, term:'Ēna',                         def:'Kā sauc tumšāko vietu tieši uz paša priekšmeta virsmas?' },
+      { id:4, term:'Krītošā ēna',                 def:'Kā sauc ēnu, ko priekšmets met uz virsmas zem vai aiz sevis?' },
+      { id:5, term:'Reflekss',                    def:'Kā sauc gaismu, kas ēnas pusē atlec no tuvumā esošas virsmas?' },
+      { id:6, term:'Gaismas un ēnas kontrasts',   def:'Kā sauc gaišā un tumšā spēcīgo atšķirību, kas rada apjoma sajūtu?' }
+    ]
+  ];
+  var currentVariant = 0;
+
+  var selectedTermId = null;
+  var correctCount = 0;
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var tmp=a[i]; a[i]=a[j]; a[j]=tmp;
+    }
+    return a;
+  }
+
+  function buildQuiz(){
+    var terms = QUIZ_VARIANTS[currentVariant];
+    selectedTermId = null;
+    correctCount = 0;
+    completeBanner.classList.remove('show');
+    scorePill.textContent = 'Pareizi: 0 / ' + terms.length;
+
+    var termOrder = shuffle(terms);
+    var defOrder = shuffle(terms);
+
+    chipBank.innerHTML = '';
+    termOrder.forEach(function(t){
+      var btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = t.term;
+      btn.dataset.id = t.id;
+      btn.addEventListener('click', function(){ selectTerm(t.id, btn); });
+      chipBank.appendChild(btn);
+    });
+
+    defList.innerHTML = '';
+    defOrder.forEach(function(t){
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.className = 'def-card';
+      btn.dataset.id = t.id;
+      btn.innerHTML = '<span class="def-text">'+t.def+'</span><span class="def-slot">— — —</span>';
+      btn.addEventListener('click', function(){ attemptMatch(t.id, btn); });
+      li.appendChild(btn);
+      defList.appendChild(li);
+    });
+  }
+
+  function selectTerm(id, chipEl){
+    var allChips = chipBank.querySelectorAll('.chip');
+    allChips.forEach(function(c){ c.classList.remove('selected'); });
+    if(selectedTermId === id){
+      selectedTermId = null;
+      return;
+    }
+    selectedTermId = id;
+    chipEl.classList.add('selected');
+  }
+
+  function attemptMatch(defTermId, cardEl){
+    if(cardEl.classList.contains('correct')) return;
+    if(selectedTermId === null) return;
+
+    var terms = QUIZ_VARIANTS[currentVariant];
+    if(selectedTermId === defTermId){
+      var term = terms.find(function(t){ return t.id === selectedTermId; });
+      cardEl.classList.add('correct');
+      cardEl.querySelector('.def-slot').textContent = term.term;
+      var chipEl = chipBank.querySelector('.chip[data-id="'+selectedTermId+'"]');
+      if(chipEl){ chipEl.classList.add('used'); }
+      selectedTermId = null;
+      correctCount++;
+      scorePill.textContent = 'Pareizi: ' + correctCount + ' / ' + terms.length;
+      if(correctCount === terms.length){
+        completeBanner.classList.add('show');
+      }
+    } else {
+      cardEl.classList.remove('wrong');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('wrong');
+      setTimeout(function(){ cardEl.classList.remove('wrong'); }, 400);
+    }
+  }
+
+  variantBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      currentVariant = parseInt(btn.dataset.variant, 10);
+      variantBtns.forEach(function(b){ b.setAttribute('aria-pressed', b===btn ? 'true' : 'false'); });
+      buildQuiz();
+    });
+  });
+
+  resetBtn.addEventListener('click', buildQuiz);
+
+  buildQuiz();
+
+})();
+</script>
+</body>
+</html>
