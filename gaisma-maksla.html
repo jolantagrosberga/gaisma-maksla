@@ -6,7 +6,7 @@
 <title>7.1 Gaisma un ēna — interaktīvs materiāls</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#F1F4F0;
@@ -52,7 +52,7 @@
     margin-bottom:8px;
   }
   h1{
-    font-family:'Fraunces', Georgia, 'Times New Roman', serif;
+    font-family:'Lora', Georgia, 'Times New Roman', serif;
     font-weight:600;
     font-size:clamp(28px,5vw,40px);
     margin:0 0 8px;
@@ -111,9 +111,6 @@
     grid-template-columns:minmax(0,440px) 1fr;
     gap:22px;
     align-items:start;
-  }
-  @media (max-width:760px){
-    .sim-layout{ grid-template-columns:1fr; }
   }
 
   .stage-card{ padding:18px; }
@@ -257,7 +254,7 @@
 
   .legend-card{ padding:20px; }
   .legend-card h2{
-    font-family:'Fraunces', Georgia, 'Times New Roman', serif;
+    font-family:'Lora', Georgia, 'Times New Roman', serif;
     font-weight:500;
     font-size:19px;
     margin:0 0 4px;
@@ -299,7 +296,7 @@
     margin-bottom:6px;
   }
   .quiz-head h2{
-    font-family:'Fraunces', Georgia, 'Times New Roman', serif;
+    font-family:'Lora', Georgia, 'Times New Roman', serif;
     font-weight:500;
     font-size:21px;
     margin:0;
@@ -468,12 +465,84 @@
     color:var(--ink-soft);
     margin-top:30px;
   }
+
+  /* ══ 16:9 IZKĀRTOJUMS (1600×900, mērogojas uz ekrāna izmēru) ══ */
+  html,body{width:100%;height:100%;overflow:hidden;}
+  body{background:#e4eae2;}
+  #app{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;background:var(--bg);overflow:hidden;}
+  .wrap{max-width:none;height:100%;padding:18px 28px 14px;display:flex;flex-direction:column;gap:14px;}
+  .topline{display:flex;align-items:center;gap:24px;flex-shrink:0;}
+  header.page-head{text-align:left;margin:0;}
+  .eyebrow{font-size:13.5px;margin-bottom:4px;}
+  h1{font-size:40px;margin:0 0 2px;line-height:1.15;}
+  .subtitle{margin:0;max-width:none;font-size:16.5px;}
+  .tabs{margin:0 0 0 auto;flex-wrap:nowrap;}
+  .tab-btn{font-size:17px;padding:13px 24px;}
+  .panel{flex:1;min-height:0;}
+  .panel.active{display:flex;flex-direction:column;}
+
+  /* simulators */
+  .sim-layout{flex:1;min-height:0;grid-template-columns:1fr 520px;gap:22px;align-items:stretch;}
+  .stage-card{display:flex;flex-direction:column;min-height:0;padding:16px 18px;}
+  .hint{font-size:15.5px;margin-bottom:8px;}
+  .stage-outer{flex:1;min-height:0;max-width:none;display:flex;justify-content:center;}
+  .stage-box{position:relative;}
+  .depth-control{font-size:15px;margin-top:8px;}
+  .depth-control input[type="range"]{width:260px;}
+  .controls-row{margin-top:10px;padding-top:10px;}
+  .switch-label{font-size:15.5px;}
+  .elev-readout{font-size:15px;}
+  .probe-tip{font-size:14px;max-width:240px;padding:10px 14px;}
+  .legend-card{padding:22px 24px;overflow:hidden;}
+  .legend-card h2{font-size:25px;}
+  .legend-card > p{font-size:15.5px;margin-bottom:16px;}
+  .legend-list{gap:14px;}
+  .dot{width:18px;height:18px;margin-top:4px;}
+  .legend-item b{font-size:17px;}
+  .legend-item span{font-size:15px;line-height:1.4;}
+  .tip-box{font-size:15px;line-height:1.45;padding:14px 16px;}
+  /* klikšķināmas zonas */
+  .legend-item{ cursor:pointer; padding:7px 10px; margin:-7px -10px; border-radius:10px; border:1.5px solid transparent; transition:background .15s, border-color .15s; }
+  .legend-item:hover{ background:var(--surface-2); }
+  .legend-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .clear-focus{ font-family:inherit; font-size:14px; font-weight:600; color:#fff; background:var(--warn); border:none; border-radius:999px; padding:8px 14px; cursor:pointer; visibility:hidden; }
+  .clear-focus.show{ visibility:visible; }
+  .clear-focus:hover{ background:#954f38; }
+  .legend-item.active{ background:var(--green-pale); border-color:var(--green); }
+  .legend-item:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
+  .probe-tip.pinned{ background:#1f3327; }
+  .controls-row{ gap:18px; }
+  .controls-row .elev-readout{ margin-left:auto; }
+
+  /* pārbaude */
+  #tab-quiz > .card{flex:1;min-height:0;display:flex;flex-direction:column;padding:20px 26px;}
+  .quiz-head h2{font-size:26px;}
+  .score-pill{font-size:16px;padding:8px 18px;}
+  .variant-label{font-size:15px;}
+  .variant-btn{width:38px;height:38px;font-size:16px;}
+  .quiz-instructions{font-size:15.5px;margin:4px 0 12px;}
+  .chip-bank{gap:10px;margin-bottom:14px;}
+  .chip{font-size:16.5px;padding:11px 20px;}
+  .def-list{gap:9px;flex:1;min-height:0;}
+  .def-card{padding:12px 18px;}
+  .def-card .def-text{font-size:16.5px;}
+  .def-card .def-slot{font-size:15px;min-width:140px;}
+  .complete-banner{font-size:17px;margin-top:12px;}
+  .quiz-footer{margin-top:12px;padding-top:12px;}
+  .reset-btn{font-size:15.5px;padding:10px 20px;}
+
+  .bottom-bar{display:flex;align-items:center;gap:14px;flex-shrink:0;}
+  footer.note{margin:0;font-size:13.5px;text-align:left;}
+  .bottom-bar .spacer{flex:1;}
+  .fs-btn{font-family:inherit;font-size:15.5px;font-weight:600;color:#fff;background:var(--green-deep);border:1px solid var(--green-deep);padding:10px 22px;border-radius:999px;cursor:pointer;}
+  .fs-btn:hover{background:var(--green);}
 </style>
 </head>
 <body>
-
+<div id="app">
 <div class="wrap">
 
+  <div class="topline">
   <header class="page-head">
     <div class="eyebrow">7.1 · Vizuālā māksla</div>
     <h1>Gaisma un ēna</h1>
@@ -484,17 +553,19 @@
     <button class="tab-btn" role="tab" id="tabbtn-sim" aria-selected="true" aria-controls="tab-sim">☀️ Gaismas simulators</button>
     <button class="tab-btn" role="tab" id="tabbtn-quiz" aria-selected="false" aria-controls="tab-quiz">✓ Pārbaudi sevi</button>
   </div>
+  </div><!-- /topline -->
 
   <!-- ===================== SIMULATOR TAB ===================== -->
   <section class="panel active" id="tab-sim" role="tabpanel" aria-labelledby="tabbtn-sim">
     <div class="sim-layout">
 
       <div class="card stage-card" id="stageCard">
-        <p class="hint">Velc bumbu tieši — jebkurā virzienā, pa kreisi/labi, tuvāk/tālāk — vai pārvieto saulīti.</p>
+        <p class="hint">Velc bumbu jebkurā virzienā, pārvieto saulīti vai sarkano lodīti — to var nolikt jebkur ap bumbu.</p>
 
         <div class="stage-outer" id="stageOuter">
+          <div class="stage-box" id="stageBox">
           <div class="stage-scale" id="stageScale">
-            <canvas id="sphereCanvas" width="880" height="960" tabindex="0" aria-label="Bumbas un saulītes aina. Klikšķini un velc bumbu, lai to pārvietotu jebkurā virzienā; ar fokusu var lietot arī bultiņtaustiņus."></canvas>
+            <canvas id="sphereCanvas" width="880" height="960" tabindex="0" aria-label="Bumbas, sarkanās lodītes un saulītes aina. Klikšķini un velc bumbu vai sarkano lodīti, lai tās pārvietotu; ar fokusu var lietot arī bultiņtaustiņus."></canvas>
             <div class="sun-handle" id="sunHandle" tabindex="0" role="slider" aria-label="Gaismas avota stāvoklis. Lieto bultiņas, lai mainītu virzienu un augstumu." aria-valuetext="vidējs augstums">
               <svg viewBox="0 0 40 40" fill="none">
                 <circle cx="20" cy="20" r="9" fill="currentColor"/>
@@ -512,6 +583,7 @@
             </div>
             <div class="probe-tip" id="probeTip"><b></b><span></span></div>
           </div>
+          </div>
         </div>
 
         <div class="depth-control">
@@ -526,16 +598,24 @@
             <span class="switch"></span>
             Rādīt zonu krāsas
           </label>
+          <label class="switch-label">
+            <input type="checkbox" class="zone-toggle" id="redToggle" checked>
+            <span class="switch"></span>
+            Sarkanā lodīte
+          </label>
           <div class="elev-readout">Gaismas augstums: <strong id="elevReadout">vidējs</strong></div>
         </div>
       </div>
 
       <div class="card legend-card">
-        <h2>Gaismas un ēnas zonas</h2>
-        <p>Pieskaries jebkurai vietai uz bumbas, lai redzētu, kurai zonai tā pieder.</p>
+        <div class="legend-head">
+          <h2>Gaismas un ēnas zonas</h2>
+          <button class="clear-focus" id="clearFocus" type="button">✕ Noņemt izcelšanu</button>
+        </div>
+        <p>Uzspied uz zonas nosaukuma — tā tiks izcelta simulatorā. Lai izcelšanu noņemtu, uzspied uz nosaukuma vēlreiz vai tukšā vietā ainā. Pieskaries vietai uz bumbas, lai uzzinātu, kurai zonai tā pieder.</p>
         <ul class="legend-list" id="legendList"></ul>
         <div class="tip-box">
-          <strong>Padoms:</strong> reflekss bieži pārņem tuvumā esošo virsmu krāsu — tāpēc šeit tas ir zaļgans, jo bumba atrodas uz zaļas virsmas.
+          <strong>Padoms:</strong> reflekss pārņem tuvumā esošo virsmu krāsu — no zaļās virsmas tas ir zaļgans, bet tajā pusē, kur atrodas <b style="color:#B3262E">sarkanā lodīte</b>, — sarkanīgs. Pārvieto lodīti apkārt bumbai — jo tuvāk, jo spilgtāks sarkanais reflekss!
         </div>
       </div>
 
@@ -572,10 +652,48 @@
     </div>
   </section>
 
-  <footer class="note">7.1 Gaisma mākslā · interaktīvs mācību materiāls</footer>
+  <div class="bottom-bar">
+    <footer class="note">7.1 Gaisma mākslā · interaktīvs mācību materiāls</footer>
+    <span class="spacer"></span>
+    <button class="fs-btn" id="fs-btn" onclick="toggleFullscreen()">⛶ Atvērt pilnekrānu</button>
+  </div>
 </div>
+</div><!-- /app -->
 
 <script>
+/* ── 16:9 mērogošana ── */
+var APP_SCALE = 1;
+function fitApp(){
+  var app=document.getElementById('app');
+  var Ww=window.innerWidth, Hh=window.innerHeight;
+  APP_SCALE=Math.min(Ww/1600, Hh/900);
+  app.style.transform='scale('+APP_SCALE+')';
+  app.style.left=Math.max(0,(Ww-1600*APP_SCALE)/2)+'px';
+  app.style.top =Math.max(0,(Hh-900*APP_SCALE)/2)+'px';
+}
+window.addEventListener('resize', fitApp);
+fitApp();
+
+/* ── pilnekrāns ── */
+function isFullscreen(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+function toggleFullscreen(){
+  var el=document.documentElement;
+  if(isFullscreen()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+  var canFs=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+  var req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(canFs&&req){ var pr=req.call(el); if(pr&&pr.catch) pr.catch(fsFallback); }
+  else fsFallback();
+}
+function fsFallback(){
+  if(confirm('Pilnekrāna režīms šajā lapā nav atļauts.\nAtvērt rīku jaunā cilnē?')) window.open(location.href,'_blank');
+}
+function updateFsBtn(){
+  document.getElementById('fs-btn').textContent=isFullscreen()?'✕ Iziet no pilnekrāna':'⛶ Atvērt pilnekrānu';
+  setTimeout(fitApp,60);
+}
+document.addEventListener('fullscreenchange', updateFsBtn);
+document.addEventListener('webkitfullscreenchange', updateFsBtn);
+
 (function(){
   "use strict";
 
@@ -596,19 +714,38 @@
   var ZONE_TERMS = [
     { id:1, key:'gaisma',  term:'Gaisma',          color:'#E8C468', def:'Vieta uz priekšmeta, kas atrodas vistuvāk gaismas avotam un tāpēc ir visgaišākā.' },
     { id:2, key:'slidosa', term:'Slīdošā gaisma',  color:'#C9A06B', def:'Pāreja starp gaismu un ēnu — daļēji apgaismota josla, kur gaisma jau “slīd” prom no priekšmeta.' },
-    { id:3, key:'ena',     term:'Ēna',             color:'#3E4F63', def:'Tumšākā josla uz paša priekšmeta — tur, kur forma pavēršas prom no gaismas.' },
+    { id:3, key:'ena',     term:'Ēna',             color:'#3E4F63', def:'Visa priekšmeta daļa, kas pavērsta prom no gaismas un ko gaisma tieši nesasniedz. Ēnā ietilpst arī reflekss.' },
     { id:4, key:'kritosa', term:'Krītošā ēna',     color:'#243A2C', def:'Tumšā forma, ko priekšmets met uz virsmas aiz vai zem sevis, jo bloķē gaismu.' },
     { id:5, key:'reflekss',term:'Reflekss',        color:'#6FB592', def:'Maigs gaismas atspulgs ēnas pusē — gaisma, kas atlēkusi no tuvējām virsmām.' }
   ];
   /* ---- legend (uses the standard 5 sphere-zone terms only) ---- */
   var legendList = document.getElementById('legendList');
+  var focusKey = null;   // izceltā zona simulatorā (pēc klikšķa uz nosaukuma)
   ZONE_TERMS.forEach(function(t){
     var li = document.createElement('li');
     li.className = 'legend-item';
+    li.dataset.key = t.key;
+    li.tabIndex = 0;
+    li.setAttribute('role','button');
+    li.setAttribute('aria-pressed','false');
     li.innerHTML = '<span class="dot" style="background:'+t.color+'"></span>' +
                     '<span><b>'+t.term+'</b><span>'+t.def+'</span></span>';
+    li.addEventListener('click', function(){ setFocusZone(focusKey === t.key ? null : t.key); });
+    li.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); li.click(); } });
     legendList.appendChild(li);
   });
+  function setFocusZone(key){
+    focusKey = key;
+    legendList.querySelectorAll('.legend-item').forEach(function(li){
+      var on = li.dataset.key === key;
+      li.classList.toggle('active', on);
+      li.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    clearTimeout(probeTimer);
+    document.getElementById('clearFocus').classList.toggle('show', !!key);
+    if(!key){ probeTip.classList.remove('show','pinned'); }
+    if(typeof render === 'function') render();
+  }
 
   /* ===================================================================
      SIMULATOR
@@ -647,6 +784,62 @@
   var elevReadout = document.getElementById('elevReadout');
   var depthSlider = document.getElementById('depthSlider');
 
+  /* ---- sarkanā lodīte: brīvi pārvietojama pa visu zemes laukumu ap bumbu.
+     Pozīcija glabājas kā zemes punkts (x, gy) ainā; dziļums (tālu/tuvu) nāk no gy,
+     tāpat kā lielajai bumbai. Reflekss tiek rēķināts telpā (3D), tāpēc tas parādās
+     tajā bumbas pusē, kur atrodas lodīte, un ir jo spilgtāks, jo lodīte tuvāk. ---- */
+  var redToggle = document.getElementById('redToggle');
+  var RED_K = 0.34;                                  // lodītes izmērs attiecībā pret lielo bumbu
+  var RED_COLOR = [214, 38, 46];
+  var DK = (R_NEAR - R_FAR) / (DEPTH_BOTTOM - DEPTH_TOP);
+  var G_MIN = DEPTH_TOP + R_FAR, G_MAX = DEPTH_BOTTOM + R_NEAR;   // zemes līnijas robežas (tālu … tuvu)
+  var WORLD_DEPTH = 6;                               // dziļuma diapazons “bumbas rādiusos”
+  // lielās bumbas rādiuss, ja tā stāvētu uz zemes līnijas g (perspektīvas mērogs šajā dziļumā)
+  function scaleAtGround(g){
+    g = clamp(g, G_MIN, G_MAX);
+    var cy = (g - R_FAR + DK*DEPTH_TOP) / (1 + DK);
+    return rFromCy(cy);
+  }
+  function toWorld(x, g){ var sc = scaleAtGround(g); return { x:(x - CSS_W/2)/sc, z:(g - G_MIN)/(G_MAX - G_MIN)*WORLD_DEPTH }; }
+  function fromWorld(wx, wz){ var g = G_MIN + wz/WORLD_DEPTH*(G_MAX - G_MIN); return { x: CSS_W/2 + wx*scaleAtGround(g), g: g }; }
+
+  var red = { x: 0, g: 0 };
+  function placeRedDefault(){
+    var bg = ball.cy + ball.r;
+    red.g = clamp(bg + 14, G_MIN, G_MAX);
+    red.x = ball.cx - 1.9 * ball.r;
+    resolveRed();
+  }
+  // neļauj lodītei ielīst bumbā vai iziet ārpus ainas
+  function resolveRed(){
+    red.g = clamp(red.g, G_MIN, G_MAX);
+    var rr = scaleAtGround(red.g) * RED_K;
+    red.x = clamp(red.x, rr + 6, CSS_W - rr - 6);
+    var b = toWorld(ball.cx, ball.cy + ball.r), q = toWorld(red.x, red.g);
+    var dx = q.x - b.x, dz = q.z - b.z, d = Math.hypot(dx, dz), minD = 1 + RED_K + 0.04;
+    if(d < minD){
+      if(d < 1e-4){ dx = -1; dz = 0; d = 1; }
+      var p = fromWorld(b.x + dx/d*minD, b.z + dz/d*minD);
+      red.x = p.x; red.g = clamp(p.g, G_MIN, G_MAX);
+      rr = scaleAtGround(red.g) * RED_K;
+      red.x = clamp(red.x, rr + 6, CSS_W - rr - 6);
+    }
+  }
+  function redGeom(){
+    var rr = scaleAtGround(red.g) * RED_K;
+    return { x: red.x, y: red.g - rr, r: rr };
+  }
+  // virziens no bumbas centra uz lodīti (bumbas normāļu telpā: x pa labi, y uz augšu, z pret skatītāju) un stiprums
+  function redLight(){
+    if(!redToggle.checked) return null;
+    var b = toWorld(ball.cx, ball.cy + ball.r), q = toWorld(red.x, red.g);
+    var vx = q.x - b.x, vy = RED_K - 1, vz = q.z - b.z;      // lodītes centrs ir zemāk par bumbas centru
+    var len = Math.hypot(vx, vy, vz);
+    var gap = len - (1 + RED_K);                              // sprauga starp virsmām
+    var fall = Math.pow(clamp(1 - gap / 2.4, 0, 1), 1.6);     // jo tuvāk, jo spilgtāks
+    return { x: vx/len, y: vy/len, z: vz/len, s: fall };
+  }
+
   function curDmin(){ return ball.r + 20; }
   function curDmax(){ return ball.r * 2.7; }
 
@@ -684,14 +877,15 @@
   }
 
   /* ---- responsive scaling ---- */
+  var stageBox = document.getElementById('stageBox');
   function fitStage(){
-    var w = stageOuter.clientWidth;
-    if(!w) return;
-    var scale = Math.min(1, w / CSS_W);
+    var w = stageOuter.clientWidth, h = stageOuter.clientHeight;
+    if(!w || !h) return;
+    var scale = Math.min(w / CSS_W, h / CSS_H);
     stageScale.style.transform = 'scale(' + scale + ')';
-    stageOuter.style.height = (CSS_H * scale) + 'px';
+    stageBox.style.width = (CSS_W * scale) + 'px';
+    stageBox.style.height = (CSS_H * scale) + 'px';
   }
-  window.addEventListener('resize', fitStage);
 
   /* ---- pixel rendering ----
      The sphere shading is built pixel-by-pixel into an OFFSCREEN canvas
@@ -706,7 +900,18 @@
   var offCanvas = document.createElement('canvas');
   var offCtx = offCanvas.getContext('2d');
 
+  function zoneOf(base, reflect){
+    if(base >= 0.5) return 'gaisma';
+    if(base >= 0.16) return 'slidosa';
+    if(reflect > 0.045) return 'reflekss';
+    return 'ena';
+  }
+  var ZONE_RGB = { gaisma:[232,196,104], slidosa:[201,160,107], ena:[62,79,99], reflekss:[111,181,146] };
+  var focusCentroid = null;
+
   function renderSphere(showZones){
+    var RL = redLight();
+    var fsx = 0, fsy = 0, fsn = 0;
     var r = Math.round(ball.r);
     var size = r * 2 + 2;
     offCanvas.width = size;
@@ -735,9 +940,11 @@
         var dot = nx*Lx + ny*Ly + nz*Lz;
         var base = Math.max(0, dot);
         var dot2 = ny*L2y + nz*L2z;
-        var reflect = Math.max(0, dot2) * 0.20 * (1 - Math.min(1, base*1.5));
+        var shadeK = clamp(-dot*1.6, 0, 1);  // reflekss tikai tālāk no robežas — pie tās paliek ēnas josla
+        var reflect = Math.max(0, dot2) * 0.20 * shadeK;
+        var redRef = RL ? Math.pow(Math.max(0, nx*RL.x + ny*RL.y + nz*RL.z), 3) * 0.72 * RL.s * shadeK : 0;
 
-        var bright = clamp(0.05 + base*0.85 + reflect, 0, 1);
+        var bright = clamp(0.05 + base*0.85 + reflect + redRef*0.45, 0, 1);
 
         var sc0=52, sc1=58, sc2=52, lc0=238, lc1=236, lc2=226;
         var R = sc0 + (lc0-sc0)*bright;
@@ -748,12 +955,26 @@
           var rf = Math.min(1, reflect*3);
           G += 16*rf; R -= 7*rf; B -= 5*rf;
         }
+        if(redRef > 0.01 && base < 0.3){
+          var rr2 = Math.min(1, redRef*3.2);
+          R += (RED_COLOR[0]-R)*0.62*rr2; G += (RED_COLOR[1]-G)*0.35*rr2; B += (RED_COLOR[2]-B)*0.35*rr2;
+        }
 
-        if(showZones){
+        var zone = zoneOf(base, reflect + redRef);
+        if(focusKey){
+          var inFocus = zone === focusKey || (focusKey === 'ena' && zone === 'reflekss');  // ēna ietver arī refleksu
+          if(inFocus){
+            var zc = ZONE_RGB[focusKey], za = 0.55;
+            R = R*(1-za) + zc[0]*za; G = G*(1-za) + zc[1]*za; B = B*(1-za) + zc[2]*za;
+            fsx += i; fsy += j; fsn++;
+          } else {
+            R = R*0.45 + 238*0.55; G = G*0.45 + 240*0.55; B = B*0.45 + 236*0.55;   // pārējo izbalina
+          }
+        } else if(showZones){
           var tint, ta;
-          if(base >= 0.5){ tint=[244,217,140]; ta=0.27; }
-          else if(base >= 0.16){ tint=[201,160,107]; ta=0.33; }
-          else if(reflect > 0.045){ tint=[111,181,146]; ta=0.40; }
+          if(zone === 'gaisma'){ tint=[244,217,140]; ta=0.27; }
+          else if(zone === 'slidosa'){ tint=[201,160,107]; ta=0.33; }
+          else if(zone === 'reflekss'){ tint=[111,181,146]; ta=0.40; }
           else { tint=[62,79,99]; ta=0.36; }
           R = R*(1-ta) + tint[0]*ta;
           G = G*(1-ta) + tint[1]*ta;
@@ -765,6 +986,55 @@
     }
     offCtx.putImageData(imgData, 0, 0);
     ctx.drawImage(offCanvas, ball.cx - r, ball.cy - r);
+    focusCentroid = fsn > 30 ? { x: ball.cx - r + fsx/fsn, y: ball.cy - r + fsy/fsn } : null;
+  }
+
+  function drawRedBall(){
+    if(!redToggle.checked) return;
+    var g = redGeom();
+    // krītošā ēna
+    var reach = g.r * (0.35 + (1-elevFactor)*1.7);
+    ctx.save();
+    ctx.globalAlpha = 0.30 + (1-elevFactor)*0.25;
+    ctx.fillStyle = '#1F2F24';
+    ctx.filter = 'blur(3px)';
+    ctx.beginPath();
+    ctx.ellipse(g.x - Lx*reach, g.y + g.r*1.02, g.r*(0.9 + Math.abs(Lx)*reach/g.r*0.5), g.r*0.24, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    // pati lodīte — apgaismota no tās pašas saulītes
+    var hx = g.x + Lx*g.r*0.5, hy = g.y - Ly*g.r*0.5;
+    var grd = ctx.createRadialGradient(hx, hy, g.r*0.08, g.x - Lx*g.r*0.2, g.y + Ly*g.r*0.2, g.r*1.15);
+    grd.addColorStop(0, '#FF9A92');
+    grd.addColorStop(0.35, '#E0303A');
+    grd.addColorStop(1, '#4A0A10');
+    ctx.save();
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI*2); ctx.fill();
+    if(focusKey) { ctx.globalAlpha = 0.5; ctx.fillStyle = '#EEF0EC'; ctx.fill(); }
+    ctx.restore();
+  }
+
+  function showFocusTip(){
+    if(!focusKey){ return; }
+    var t = ZONE_TERMS.filter(function(z){ return z.key === focusKey; })[0];
+    var pos, txt = t.def;
+    if(focusKey === 'kritosa'){ pos = castCentroid; }
+    else if(focusCentroid){ pos = focusCentroid; }
+    else { pos = { x: ball.cx, y: ball.cy - ball.r*0.2 }; txt = 'Šajā gaismas stāvoklī šī zona gandrīz nav redzama — pamaini saulītes vai lodītes vietu.'; }
+    // marķieris uz izceltās zonas
+    ctx.save();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#1f3327'; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(pos.x, pos.y, 6, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // paskaidrojums virs bumbas (lai neaizsedz zonu); ja augšā nav vietas — zem ēnas
+    var above = (ball.cy - ball.r) > 150;
+    probeTip.style.left = clamp(ball.cx, 120, CSS_W - 120) + 'px';
+    probeTip.style.top = (above ? ball.cy - ball.r - 6 : ball.cy + ball.r * 1.35 + 6) + 'px';
+    probeTip.style.transform = above ? 'translate(-50%,-100%)' : 'translate(-50%,0)';
+    probeTip.querySelector('b').textContent = t.term;
+    probeTip.querySelector('span').textContent = txt;
+    probeTip.classList.add('show','pinned');
   }
 
   function drawGround(){
@@ -794,13 +1064,30 @@
     ctx.ellipse(scx, localGroundY, srx, sry, 0, 0, Math.PI*2);
     ctx.fill();
     ctx.restore();
+    castCentroid = { x: scx, y: localGroundY + sry*0.2 };
+    if(focusKey === 'kritosa'){
+      ctx.save();
+      ctx.fillStyle = 'rgba(36,58,44,0.55)';
+      ctx.strokeStyle = '#E8C468';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7,5]);
+      ctx.beginPath();
+      ctx.ellipse(scx, localGroundY, srx*1.05, sry*1.25, 0, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
   }
+  var castCentroid = null;
 
   function render(){
     ctx.clearRect(0,0,CSS_W,CSS_H);
     drawGround();
     drawCastShadow();
-    renderSphere(zoneToggle.checked);
+    var g = redToggle.checked ? redGeom() : null;
+    // tālākais objekts (augstāk ainā) zīmējas pirmais
+    if(g && g.y + g.r < ball.cy + ball.r - 0.5){ drawRedBall(); renderSphere(zoneToggle.checked); }
+    else { renderSphere(zoneToggle.checked); drawRedBall(); }
+    showFocusTip();
   }
 
   var renderScheduled = false;
@@ -877,6 +1164,7 @@
     ball.cy = cy;
     ball.r = r;
     ball.cx = clamp(ix, minX, maxX);
+    resolveRed();
     syncDepthSlider();
     updateLight();
     scheduleRender();
@@ -895,8 +1183,20 @@
      move in any direction; a short tap (no real movement) instead shows
      the zone probe tooltip. The canvas is also focusable so arrow keys work. */
   var ballPointerDown = null;
+  var draggingRed = false;
+  function hitRed(p){
+    if(!redToggle.checked) return false;
+    var g = redGeom(), dx = p.x - g.x, dy = p.y - g.y;
+    return dx*dx + dy*dy <= (g.r+6)*(g.r+6);
+  }
   canvas.addEventListener('pointerdown', function(e){
     var p = clientToInternal(e.clientX, e.clientY);
+    if(hitRed(p)){
+      draggingRed = true;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
     var dx = p.x - ball.cx, dy = p.y - ball.cy;
     if(dx*dx + dy*dy <= ball.r*ball.r){
       ballPointerDown = { startX: p.x, startY: p.y };
@@ -904,6 +1204,16 @@
     }
   });
   canvas.addEventListener('pointermove', function(e){
+    if(draggingRed){
+      var q = clientToInternal(e.clientX, e.clientY);
+      // rādītājs = lodītes centrs → zemes līnija ir zem tā (2 tuvinājumi, jo izmērs atkarīgs no dziļuma)
+      var gg = q.y + scaleAtGround(q.y) * RED_K;
+      gg = q.y + scaleAtGround(gg) * RED_K;
+      red.x = q.x; red.g = gg;
+      resolveRed();
+      scheduleRender();
+      return;
+    }
     if(!ballPointerDown) return;
     var p = clientToInternal(e.clientX, e.clientY);
     if(!draggingBall){
@@ -913,6 +1223,13 @@
     if(draggingBall){ setBallFromPoint(p.x, p.y); }
   });
   canvas.addEventListener('pointerup', function(e){
+    if(draggingRed){
+      draggingRed = false;
+      canvas.style.cursor = '';
+      try{ canvas.releasePointerCapture(e.pointerId); }catch(err){}
+      render();
+      return;
+    }
     if(ballPointerDown){
       if(!draggingBall){ handleProbeClick(e); }
       else { render(); }
@@ -939,33 +1256,36 @@
   });
 
   zoneToggle.addEventListener('change', render);
+  document.getElementById('clearFocus').addEventListener('click', function(){ setFocusZone(null); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && focusKey) setFocusZone(null); });
+  redToggle.addEventListener('change', render);
 
   /* ---- click-to-identify probe (only fires when not dragging the ball) ---- */
   var probeTimer = null;
   function handleProbeClick(e){
     var p = clientToInternal(e.clientX, e.clientY);
     var dx = p.x - ball.cx, dy = p.y - ball.cy;
-    if(dx*dx + dy*dy > ball.r*ball.r) return;
+    if(dx*dx + dy*dy > ball.r*ball.r){ if(focusKey) setFocusZone(null); return; }
     var nx = dx/ball.r, ny = -dy/ball.r;
     var nzSq = 1 - nx*nx - ny*ny;
     var nz = nzSq > 0 ? Math.sqrt(nzSq) : 0;
     var dot = nx*Lx + ny*Ly + nz*Lz;
     var base = Math.max(0, dot);
     var dot2 = ny*L2y + nz*L2z;
-    var reflect = Math.max(0, dot2) * 0.20 * (1 - Math.min(1, base*1.5));
-    var zone;
-    if(base >= 0.5) zone = ZONE_TERMS[0];
-    else if(base >= 0.16) zone = ZONE_TERMS[1];
-    else if(reflect > 0.045) zone = ZONE_TERMS[4];
-    else zone = ZONE_TERMS[2];
+    var shadeK = clamp(-dot*1.6, 0, 1);  // reflekss tikai tālāk no robežas — pie tās paliek ēnas josla
+    var reflect = Math.max(0, dot2) * 0.20 * shadeK;
+    var RL = redLight();
+    if(RL) reflect += Math.pow(Math.max(0, nx*RL.x + ny*RL.y + nz*RL.z), 3) * 0.72 * RL.s * shadeK;
+    var zk = zoneOf(base, reflect);
+    var zone = ZONE_TERMS.filter(function(z){ return z.key === zk; })[0];
+    if(focusKey) setFocusZone(null);
 
-    var rectOuter = stageOuter.getBoundingClientRect();
-    var vx = e.clientX - rectOuter.left;
-    var vy = e.clientY - rectOuter.top;
-    probeTip.style.left = vx + 'px';
-    probeTip.style.top = vy + 'px';
+    probeTip.style.left = p.x + 'px';
+    probeTip.style.top = p.y + 'px';
     probeTip.querySelector('b').textContent = zone.term;
     probeTip.querySelector('span').textContent = zone.def;
+    probeTip.classList.remove('pinned');
+    probeTip.style.transform = '';
     probeTip.classList.add('show');
     clearTimeout(probeTimer);
     probeTimer = setTimeout(function(){ probeTip.classList.remove('show'); }, 2200);
@@ -985,6 +1305,7 @@
   });
 
   /* ---- init ---- */
+  placeRedDefault();
   updateLight();
   placeHandle();
   syncDepthSlider();
@@ -1007,7 +1328,7 @@
     [
       { id:1, term:'Gaisma',                     def:'Vieta uz priekšmeta, kas atrodas vistuvāk gaismas avotam un tāpēc ir visgaišākā.' },
       { id:2, term:'Slīdošā gaisma',              def:'Pāreja starp gaismu un ēnu — daļēji apgaismota josla, kur gaisma jau “slīd” prom no priekšmeta.' },
-      { id:3, term:'Ēna',                         def:'Tumšākā josla uz paša priekšmeta — tur, kur forma pavēršas prom no gaismas.' },
+      { id:3, term:'Ēna',                         def:'Visa priekšmeta daļa, kas pavērsta prom no gaismas un ko gaisma tieši nesasniedz.' },
       { id:4, term:'Krītošā ēna',                 def:'Tumšā forma, ko priekšmets met uz virsmas aiz vai zem sevis, jo bloķē gaismu.' },
       { id:5, term:'Reflekss',                    def:'Maigs gaismas atspulgs ēnas pusē — gaisma, kas atlēkusi no tuvējām virsmām.' },
       { id:6, term:'Gaismas un ēnas kontrasts',   def:'Atšķirība starp gaišo un tumšo, kas piešķir priekšmetam apjomu un piesaista skatītāja skatienu.' }
@@ -1015,7 +1336,7 @@
     [
       { id:1, term:'Gaisma',                     def:'Spožākā priekšmeta daļa, kas pagriezta tieši pret gaismas avotu.' },
       { id:2, term:'Slīdošā gaisma',              def:'Pusēnas josla starp spilgto gaismu un tumšo ēnu, kur apgaismojums pamazām vājinās.' },
-      { id:3, term:'Ēna',                         def:'Vistumšākā vieta uz paša priekšmeta virsmas, jo tur gaisma vairs nesasniedz.' },
+      { id:3, term:'Ēna',                         def:'Priekšmeta neapgaismotā puse — tā daļa, kas pagriezta prom no gaismas avota.' },
       { id:4, term:'Krītošā ēna',                 def:'Tumšs laukums uz galda vai grīdas, ko rada priekšmets, aizsedzot gaismu.' },
       { id:5, term:'Reflekss',                    def:'Vāja, atstarota gaismiņa ēnas zonā, kas nāk no apkārtējām virsmām, nevis no paša gaismas avota.' },
       { id:6, term:'Gaismas un ēnas kontrasts',   def:'Spilgtuma atšķirība, kas liek priekšmetam izskatīties trīsdimensionālam un piesaista skatienu.' }
@@ -1023,7 +1344,7 @@
     [
       { id:1, term:'Gaisma',                     def:'Kā sauc visgaišāko vietu uz priekšmeta, kas atrodas vistuvāk gaismas avotam?' },
       { id:2, term:'Slīdošā gaisma',              def:'Kā sauc joslu, kurā gaisma pamazām pāriet ēnā?' },
-      { id:3, term:'Ēna',                         def:'Kā sauc tumšāko vietu tieši uz paša priekšmeta virsmas?' },
+      { id:3, term:'Ēna',                         def:'Kā sauc visu priekšmeta daļu, kas pavērsta prom no gaismas?' },
       { id:4, term:'Krītošā ēna',                 def:'Kā sauc ēnu, ko priekšmets met uz virsmas zem vai aiz sevis?' },
       { id:5, term:'Reflekss',                    def:'Kā sauc gaismu, kas ēnas pusē atlec no tuvumā esošas virsmas?' },
       { id:6, term:'Gaismas un ēnas kontrasts',   def:'Kā sauc gaišā un tumšā spēcīgo atšķirību, kas rada apjoma sajūtu?' }
