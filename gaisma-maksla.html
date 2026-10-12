@@ -989,29 +989,60 @@ document.addEventListener('webkitfullscreenchange', updateFsBtn);
     focusCentroid = fsn > 30 ? { x: ball.cx - r + fsx/fsn, y: ball.cy - r + fsy/fsn } : null;
   }
 
+  /* Sarkanās lodītes gaisma: virziens no saulītes uz PAŠU lodīti (nevis uz lielo bumbu),
+     augstums — tas pats, kas lielajai bumbai (viena un tā pati saule). */
+  function redLightDir(g){
+    var ang = Math.atan2(sunY - g.y, sunX - g.x);
+    var hm = Math.sqrt(Math.max(0, 1 - elevFactor*elevFactor));
+    return { x: hm*Math.cos(ang), y: -hm*Math.sin(ang), z: elevFactor };
+  }
+  var redOff = document.createElement('canvas');
+  var redOffCtx = redOff.getContext('2d');
+
   function drawRedBall(){
     if(!redToggle.checked) return;
     var g = redGeom();
-    // krītošā ēna
+    var L = redLightDir(g);
+    // krītošā ēna — prom no saulītes; jo zemāka saule, jo garāka
     var reach = g.r * (0.35 + (1-elevFactor)*1.7);
+    var off = -L.x * reach;
     ctx.save();
     ctx.globalAlpha = 0.30 + (1-elevFactor)*0.25;
     ctx.fillStyle = '#1F2F24';
     ctx.filter = 'blur(3px)';
     ctx.beginPath();
-    ctx.ellipse(g.x - Lx*reach, g.y + g.r*1.02, g.r*(0.9 + Math.abs(Lx)*reach/g.r*0.5), g.r*0.24, 0, 0, Math.PI*2);
+    ctx.ellipse(g.x + off, g.y + g.r*1.02, g.r*(0.85 + Math.abs(off)/g.r*0.55), g.r*0.24, 0, 0, Math.PI*2);
     ctx.fill();
     ctx.restore();
-    // pati lodīte — apgaismota no tās pašas saulītes
-    var hx = g.x + Lx*g.r*0.5, hy = g.y - Ly*g.r*0.5;
-    var grd = ctx.createRadialGradient(hx, hy, g.r*0.08, g.x - Lx*g.r*0.2, g.y + Ly*g.r*0.2, g.r*1.15);
-    grd.addColorStop(0, '#FF9A92');
-    grd.addColorStop(0.35, '#E0303A');
-    grd.addColorStop(1, '#4A0A10');
+
+    // lodītes ēnojums pa pikseļiem — tāpat kā lielajai bumbai: gaisma, slīdošā gaisma, ēna, reflekss no zaļās virsmas
+    var r = Math.max(4, Math.round(g.r)), size = r*2 + 2;
+    redOff.width = size; redOff.height = size;
+    var img = redOffCtx.createImageData(size, size), d = img.data;
+    var dark = [70, 10, 16], lit = [238, 72, 76];
+    for(var j=0;j<size;j++){
+      var py = j - r;
+      for(var i=0;i<size;i++){
+        var px = i - r, k = (j*size+i)*4, dsq = px*px + py*py;
+        if(dsq > (r+1)*(r+1)){ d[k+3] = 0; continue; }
+        var dist = Math.sqrt(dsq);
+        var a = dist > r-1 ? clamp(Math.round((r-dist+1)*255),0,255) : 255;
+        var nx = px/r, ny = -py/r, nz = Math.sqrt(Math.max(0, 1 - nx*nx - ny*ny));
+        var dot = nx*L.x + ny*L.y + nz*L.z, base = Math.max(0, dot);
+        var shadeK = clamp(-dot*1.6, 0, 1);
+        var refl = Math.max(0, ny*L2y + nz*L2z) * 0.22 * shadeK;
+        var b = clamp(0.06 + base*0.9 + refl, 0, 1);
+        var R = dark[0] + (lit[0]-dark[0])*b, G = dark[1] + (lit[1]-dark[1])*b, B = dark[2] + (lit[2]-dark[2])*b;
+        if(refl > 0.02){ var rf = Math.min(1, refl*3); G += 22*rf; B += 6*rf; }         // zaļgans reflekss no virsmas
+        var spec = Math.pow(base, 28) * 0.85;                                             // spīdums
+        R += (255-R)*spec; G += (255-G)*spec; B += (255-B)*spec;
+        d[k]=R; d[k+1]=G; d[k+2]=B; d[k+3]=a;
+      }
+    }
+    redOffCtx.putImageData(img, 0, 0);
     ctx.save();
-    ctx.fillStyle = grd;
-    ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI*2); ctx.fill();
-    if(focusKey) { ctx.globalAlpha = 0.5; ctx.fillStyle = '#EEF0EC'; ctx.fill(); }
+    ctx.drawImage(redOff, g.x - r, g.y - r);
+    if(focusKey){ ctx.globalAlpha = 0.5; ctx.fillStyle = '#EEF0EC'; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI*2); ctx.fill(); }
     ctx.restore();
   }
 
